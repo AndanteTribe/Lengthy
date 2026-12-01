@@ -12,4 +12,5 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 58a40b2f5ad08664789b6df49bb64b0d, type: 3}
   m_Name: LengthyContent
   m_EditorClassIdentifier: Lengthy::Lengthy.Internal.LengthyContent
-  _defaultStyleSheet: {fileID: 7433441132597879392, guid: 83a2af4fae60545e2b065338e519814b, type: 3}
+  _defaultStyleSheet:
+    m_LoadableObjectId: {fileID: 7433441132597879392, loadable: 1, guid: 83a2af4fae60545e2b065338e519814b, type: 3}

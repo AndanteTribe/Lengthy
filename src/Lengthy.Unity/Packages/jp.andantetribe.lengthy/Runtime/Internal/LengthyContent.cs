@@ -17,7 +17,7 @@ namespace Lengthy.Internal
         internal const string AssetPath = "Packages/" + DirectoryName + "/Contents/LengthyContent.asset";
 
         [SerializeField]
-        private StyleSheet _defaultStyleSheet = null!;
+        private Loadable<StyleSheet> _defaultStyleSheet = null!;
 
 #if UNITY_EDITOR
         [AutoStaticsCleanup]
@@ -26,28 +26,39 @@ namespace Lengthy.Internal
 
         internal static StyleSheet GetDefaultStyleSheet()
         {
-            if (s_content == null)
+            if (s_content != null)
             {
-                s_content = LoadContent();
+                return s_content.LoadDefaultStyleSheet();
             }
-            return s_content._defaultStyleSheet;
-        }
-
-        private static LengthyContent LoadContent()
-        {
 #if UNITY_EDITOR
             var content = UnityEditor.AssetDatabase.LoadAssetAtPath<LengthyContent>(AssetPath);
-            if (content == null || content._defaultStyleSheet == null)
+            if (content == null)
             {
-                throw new InvalidOperationException($"Missing Lengthy content or default stylesheet at {AssetPath}.");
+                throw new InvalidOperationException($"Missing Lengthy content at {AssetPath}.");
             }
-            return content;
+            var sheet = content.LoadDefaultStyleSheet();
+            s_content = content;
+            return sheet;
 #else
-            return LoadPlayerContent();
+            return LoadPlayerStyleSheet();
 #endif
         }
 
-        private static LengthyContent LoadPlayerContent()
+        private StyleSheet LoadDefaultStyleSheet()
+        {
+            if (_defaultStyleSheet == null || !_defaultStyleSheet.LoadableObjectId.IsValid)
+            {
+                throw new InvalidOperationException("Missing default stylesheet in " + AssetPath + ".");
+            }
+            var sheet = _defaultStyleSheet.Load();
+            if (sheet == null)
+            {
+                throw new InvalidOperationException("Failed to load the default stylesheet from " + AssetPath + ".");
+            }
+            return sheet;
+        }
+
+        private static StyleSheet LoadPlayerStyleSheet()
         {
 #if UNITY_WEBGL
             const string root = "/vfs_streamingassets";
@@ -55,20 +66,24 @@ namespace Lengthy.Internal
             var root = Application.streamingAssetsPath;
 #endif
             var directory = ContentLoadManager.RegisterContentDirectory(root + "/" + DirectoryName);
+            LengthyContent? content = null;
             try
             {
                 var roots = ContentLoadManager.GetRootAssets<LengthyContent>(directory);
-                if (roots.Length != 1 || roots[0]._defaultStyleSheet == null)
+                if (roots.Length != 1)
                 {
-                    throw new InvalidOperationException($"Missing default stylesheet in the {DirectoryName} content directory.");
+                    throw new InvalidOperationException("Expected one LengthyContent root in " + DirectoryName + ", found " + roots.Length + ".");
                 }
 
+                content = roots[0];
+                var sheet = content.LoadDefaultStyleSheet();
                 Application.quitting += Unregister;
-                return roots[0];
+                s_content = content;
+                return sheet;
             }
             catch
             {
-                ContentLoadManager.UnregisterContentDirectory(directory);
+                ReleaseContent();
                 throw;
             }
 
@@ -76,7 +91,19 @@ namespace Lengthy.Internal
             {
                 Application.quitting -= Unregister;
                 s_content = null;
-                ContentLoadManager.UnregisterContentDirectory(directory);
+                ReleaseContent();
+            }
+
+            void ReleaseContent()
+            {
+                try
+                {
+                    content?._defaultStyleSheet?.Release();
+                }
+                finally
+                {
+                    ContentLoadManager.UnregisterContentDirectory(directory);
+                }
             }
         }
     }
