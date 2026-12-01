@@ -2,7 +2,7 @@
 [![Releases](https://img.shields.io/github/release/AndanteTribe/Lengthy.svg)](https://github.com/AndanteTribe/Lengthy/releases)
 [![GitHub license](https://img.shields.io/github/license/AndanteTribe/Lengthy.svg)](./LICENSE)
 [![openupm](https://img.shields.io/npm/v/jp.andantetribe.lengthy?label=openupm&registry_uri=https://package.openupm.com)](https://openupm.com/packages/jp.andantetribe.lengthy/)
-[![Unity](https://img.shields.io/badge/Unity-6000.0%2B-black?logo=unity)](https://unity.com/releases/unity-6)
+[![Unity](https://img.shields.io/badge/Unity-6000.6%2B-black?logo=unity)](https://unity.com/releases/unity-6)
 
 [English](README.md) | 日本語
 
@@ -19,7 +19,7 @@
 - `ValueTask` による非同期の完了待機。
 
 ## 要件
-- Unity 6.0（6000.0）以上
+- Unity 6.6（6000.6）以上
 
 ## インストール
 `Window > Package Manager` から Package Manager を開き、`[+] > Add package from git URL` を選択して以下の URL を入力します。
@@ -132,6 +132,7 @@ document.rootVisualElement.Add(view);
 ## スタイルのカスタマイズ
 
 同梱の `DefaultLengthyUss.uss` は、Unity の標準ランタイムテーマを import しています。`ShowAsync` では、実行時生成する PanelSettings と空の ThemeStyleSheet に組み合わせて使用します。
+標準的な利用方法では、Player ビルド時に、この USS は Content Directory として自動で同梱されます。Editor ではパッケージ内の USS を直接読み込むため、Play モードの前にコンテンツをビルドする必要はありません。
 
 ビューが初めてパネルに接続された際、親に直接設定されたスタイルシートがなければ、デフォルト USS を親に追加します。`alwaysIncludeDefaultStyleSheet: true` を指定すると、既存のスタイルシートの前にデフォルト USS を挿入し、その上から独自のスタイルを重ねられます。
 
