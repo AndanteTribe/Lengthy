@@ -2,6 +2,7 @@
 
 using System.Collections;
 using System.Linq;
+using Lengthy.Internal;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.TestTools;
@@ -15,14 +16,11 @@ namespace Lengthy.Tests
     public class LengthyViewPanelTest
     {
         private TestPanel _panel = null!;
-        private StyleSheet _defaultStyleSheet = null!;
 
         [SetUp]
         public void SetUp()
         {
             _panel = new TestPanel();
-            _defaultStyleSheet = Resources.Load<StyleSheet>("DefaultLengthyUss");
-            Assert.That(_defaultStyleSheet, Is.Not.Null, "The default stylesheet must be loadable from Resources.");
         }
 
         [TearDown]
@@ -39,7 +37,7 @@ namespace Lengthy.Tests
             _panel.Root.Add(new LengthyView("text"));
 
             Assert.That(_panel.Root.styleSheets.count, Is.EqualTo(1));
-            Assert.That(_panel.Root.styleSheets[0], Is.SameAs(_defaultStyleSheet));
+            Assert.That(_panel.Root.styleSheets[0], Is.SameAs(LengthyContent.GetDefaultStyleSheet()));
         }
 
         [Test]
@@ -72,7 +70,7 @@ namespace Lengthy.Tests
                 _panel.Root.Add(new LengthyView("text", alwaysIncludeDefaultStyleSheet: true));
 
                 Assert.That(_panel.Root.styleSheets.count, Is.EqualTo(2));
-                Assert.That(_panel.Root.styleSheets[0], Is.SameAs(_defaultStyleSheet), "The default stylesheet must come first so custom styles can override it.");
+                Assert.That(_panel.Root.styleSheets[0], Is.SameAs(LengthyContent.GetDefaultStyleSheet()), "The default stylesheet must come first so custom styles can override it.");
                 Assert.That(_panel.Root.styleSheets[1], Is.SameAs(custom));
             }
             finally
@@ -93,7 +91,7 @@ namespace Lengthy.Tests
             _panel.Root.Add(detachedParent);
 
             Assert.That(detachedParent.styleSheets.count, Is.EqualTo(1));
-            Assert.That(detachedParent.styleSheets[0], Is.SameAs(_defaultStyleSheet));
+            Assert.That(detachedParent.styleSheets[0], Is.SameAs(LengthyContent.GetDefaultStyleSheet()));
         }
 
         [Test]

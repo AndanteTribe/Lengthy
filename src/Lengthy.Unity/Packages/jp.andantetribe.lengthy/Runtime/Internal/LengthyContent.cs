@@ -8,6 +8,7 @@ using UnityEngine;
 using UnityEngine.UIElements;
 
 [assembly: InternalsVisibleTo("Lengthy.Editor")]
+[assembly: InternalsVisibleTo("Lengthy.Tests")]
 
 namespace Lengthy.Internal
 {
