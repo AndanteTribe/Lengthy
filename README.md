@@ -2,7 +2,7 @@
 [![Releases](https://img.shields.io/github/release/AndanteTribe/Lengthy.svg)](https://github.com/AndanteTribe/Lengthy/releases)
 [![GitHub license](https://img.shields.io/github/license/AndanteTribe/Lengthy.svg)](./LICENSE)
 [![openupm](https://img.shields.io/npm/v/jp.andantetribe.lengthy?label=openupm&registry_uri=https://package.openupm.com)](https://openupm.com/packages/jp.andantetribe.lengthy/)
-[![Unity](https://img.shields.io/badge/Unity-6000.0%2B-black?logo=unity)](https://unity.com/releases/unity-6)
+[![Unity](https://img.shields.io/badge/Unity-6000.6%2B-black?logo=unity)](https://unity.com/releases/unity-6)
 
 English | [日本語](README_JA.md)
 
@@ -19,7 +19,7 @@ Display a `TextAsset`, a `string`, or an array of paragraphs, and await completi
 - Asynchronous completion using `ValueTask`.
 
 ## Requirements
-- Unity 6.0 (6000.0) or later
+- Unity 6.6 (6000.6) or later
 
 ## Installation
 Open `Window > Package Manager`, select `[+] > Add package from git URL`, and enter:
@@ -132,6 +132,7 @@ An empty title hides the title label; the close button remains available. Direct
 ## Styling
 
 The bundled `DefaultLengthyUss.uss` imports Unity's default runtime theme. `ShowAsync` uses it with runtime-created PanelSettings and an empty ThemeStyleSheet.
+In typical usage, Player builds automatically include the stylesheet in a Content Directory. The Editor loads the package asset directly, so Play mode requires no content build.
 
 On the view's first panel attachment, the default stylesheet is added to its parent if the parent has no directly attached stylesheets. Set `alwaysIncludeDefaultStyleSheet: true` to insert it before any existing stylesheets and layer your own styles on top.
 

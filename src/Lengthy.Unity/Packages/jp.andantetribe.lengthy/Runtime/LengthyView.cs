@@ -14,8 +14,6 @@ namespace Lengthy
     /// </summary>
     public class LengthyView : VisualElement
     {
-        private const string DefaultStyleSheetResourcePath = "DefaultLengthyUss";
-
         /// <summary>
         /// Creates a view that displays the contents of a text asset as a single item.
         /// </summary>
@@ -56,7 +54,7 @@ namespace Lengthy
                 var parent = (evt.currentTarget as VisualElement)?.parent;
                 if (parent != null && (alwaysIncludeDefaultStyleSheet || parent.styleSheets.count == 0))
                 {
-                    parent.styleSheets.Insert(0, Resources.Load<StyleSheet>(DefaultStyleSheetResourcePath));
+                    parent.styleSheets.Insert(0, LengthyContent.GetDefaultStyleSheet());
                 }
             }, alwaysIncludeDefaultStyleSheet);
 

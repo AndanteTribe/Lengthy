@@ -6,6 +6,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
+using Lengthy.Internal;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.TestTools;
@@ -119,7 +120,7 @@ namespace Lengthy.Tests
             _ = Capture(LengthyView.ShowAsync("text", "Document", cts.Token));
 
             var document = LengthyTestUtility.FindShownDocuments().Single();
-            var defaultStyleSheet = Resources.Load<StyleSheet>("DefaultLengthyUss");
+            var defaultStyleSheet = LengthyContent.GetDefaultStyleSheet();
             Assert.That(document.rootVisualElement.styleSheets.Contains(defaultStyleSheet), Is.True);
         }
 

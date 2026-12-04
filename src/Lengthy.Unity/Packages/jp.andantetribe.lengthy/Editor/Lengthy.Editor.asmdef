@@ -2,6 +2,7 @@
     "name": "Lengthy.Editor",
     "rootNamespace": "",
     "references": [
+        "GUID:a44d4ef7f589af84bb43e2c3a41052fe",
         "GUID:d9149a4e0ef435c45b10905a79471258"
     ],
     "includePlatforms": [

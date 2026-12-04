@@ -3,7 +3,7 @@
   "version": "0.2.2",
   "displayName": "Lengthy",
   "description": "A long-form text UI library for Unity, purpose-built for high-performance document rendering.",
-  "unity": "6000.0",
+  "unity": "6000.6",
   "documentationUrl": "https://github.com/AndanteTribe/Lengthy/blob/main/README.md",
   "licensesUrl": "https://github.com/AndanteTribe/Lengthy?tab=MIT-1-ov-file",
   "dependencies": {

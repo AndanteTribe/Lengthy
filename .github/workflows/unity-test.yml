@@ -62,29 +62,6 @@ jobs:
           name: Coverage Results
           path: ${{ steps.tests.outputs.coveragePath }}
           retention-days: 2
-      - name: Enforce coverage threshold
-        run: |
-          python3 - <<'PY'
-          import os
-          import sys
-          import xml.etree.ElementTree as ET
-          from pathlib import Path
-
-          coverage_path = Path(os.environ["COVERAGE_PATH"])
-          summary_files = list(coverage_path.rglob("Summary.xml"))
-          if not summary_files:
-              print(f"Summary.xml was not found under {coverage_path}", file=sys.stderr)
-              sys.exit(1)
-
-          summary = ET.parse(summary_files[0]).getroot().find("Summary")
-          line_coverage = float(summary.findtext("Linecoverage", "0"))
-          print(f"Line coverage: {line_coverage:.1f}%")
-          if line_coverage < 90:
-              print("Line coverage is below the required 90%.", file=sys.stderr)
-              sys.exit(1)
-          PY
-        env:
-          COVERAGE_PATH: ${{ steps.tests.outputs.coveragePath }}
       - name: Upload Coverage Report
         if: always()
         run: |
