@@ -68,6 +68,16 @@
       },
       "url": "https://packages.unity.com"
     },
+    "com.unity.ui.test-framework": {
+      "version": "6.6.0",
+      "depth": 0,
+      "source": "builtin",
+      "dependencies": {
+        "com.unity.ext.nunit": "2.0.3",
+        "com.unity.modules.imgui": "1.0.0",
+        "com.unity.modules.uielements": "1.0.0"
+      }
+    },
     "jp.andantetribe.lengthy": {
       "version": "file:jp.andantetribe.lengthy",
       "depth": 0,
