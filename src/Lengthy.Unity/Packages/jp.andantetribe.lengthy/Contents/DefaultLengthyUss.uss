@@ -45,6 +45,9 @@
 	font-size: 22px;
 	-unity-font-style: bold;
 	flex-grow: 1;
+	flex-shrink: 1;
+	min-width: 0;
+	white-space: normal;
 	text-shadow: 0px 2px 4px rgba(0, 0, 0, 0.5);
 }
 
@@ -52,11 +55,15 @@
 	display: none;
 }
 
-.lengthy-close-button {
-	color: rgb(200, 200, 200);
+.lengthy-top-bar > .lengthy-close-button {
 	position: absolute;
 	top: 0px;
 	right: 0px;
+}
+
+.lengthy-close-button {
+	color: rgb(200, 200, 200);
+	flex-shrink: 0;
 	height: 30px;
 	width: 30px;
     font-size: 18px;

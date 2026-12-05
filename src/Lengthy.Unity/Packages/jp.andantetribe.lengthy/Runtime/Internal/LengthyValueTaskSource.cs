@@ -54,6 +54,13 @@ namespace Lengthy.Internal
             {
                 instance._themeStyleSheet = ScriptableObject.CreateInstance<ThemeStyleSheet>();
                 instance._panelSettings = ScriptableObject.CreateInstance<PanelSettings>();
+#if UNITY_ANDROID
+                // Android defines 1 dp as 1 pixel at mdpi (160 dpi).
+                const float androidBaselineDpi = 160f;
+                instance._panelSettings.scaleMode = PanelScaleMode.ConstantPhysicalSize;
+                instance._panelSettings.referenceDpi = androidBaselineDpi;
+                instance._panelSettings.fallbackDpi = androidBaselineDpi;
+#endif
                 instance._panelSettings.themeStyleSheet = instance._themeStyleSheet;
                 instance._gameObject = new GameObject(nameof(LengthyView));
                 UnityEngine.Object.DontDestroyOnLoad(instance._gameObject);
