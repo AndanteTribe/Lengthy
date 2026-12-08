@@ -34,7 +34,6 @@ namespace Lengthy.Internal
 
         public static LengthyValueTaskSource Create(string title, string[] values, CancellationToken cancellationToken)
         {
-            cancellationToken.ThrowIfCancellationRequested();
             LengthyValueTaskSource instance;
 
             if (s_head is null)

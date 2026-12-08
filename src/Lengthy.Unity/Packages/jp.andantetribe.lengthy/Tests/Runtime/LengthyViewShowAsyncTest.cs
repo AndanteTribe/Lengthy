@@ -71,13 +71,31 @@ namespace Lengthy.Tests
         }
 
         [Test]
-        public void ShowAsync_AlreadyCanceledToken_ThrowsWithoutCreatingView()
+        public void ShowAsync_AlreadyCanceledToken_ReturnsCanceledTaskWithoutCreatingView()
         {
             var cts = CreateCancellationTokenSource();
             cts.Cancel();
+            var token = cts.Token;
+            var textAsset = new TextAsset("text");
 
-            Assert.Throws<OperationCanceledException>(() => LengthyView.ShowAsync("text", "Title", cts.Token));
-            Assert.That(LengthyTestUtility.FindShownDocuments(), Is.Empty);
+            try
+            {
+                AssertCanceled(LengthyView.ShowAsync(textAsset, "Title", token), token);
+                AssertCanceled(LengthyView.ShowAsync("text", "Title", token), token);
+                AssertCanceled(LengthyView.ShowAsync(new[] { "text" }, "Title", token), token);
+                Assert.That(LengthyTestUtility.FindShownDocuments(), Is.Empty);
+            }
+            finally
+            {
+                UnityEngine.Object.Destroy(textAsset);
+            }
+
+            static void AssertCanceled(ValueTask task, CancellationToken expectedToken)
+            {
+                Assert.That(task.IsCanceled, Is.True);
+                var exception = Assert.Catch<OperationCanceledException>(() => task.GetAwaiter().GetResult());
+                Assert.That(exception!.CancellationToken, Is.EqualTo(expectedToken));
+            }
         }
 
         #endregion
