@@ -133,7 +133,12 @@ namespace Lengthy
             {
                 throw new ArgumentNullException(nameof(textAsset));
             }
-            return ShowAsync(textAsset.text, title, cancellationToken);
+            if (cancellationToken.IsCancellationRequested)
+            {
+                return new ValueTask(Task.FromCanceled(cancellationToken));
+            }
+            var source = LengthyValueTaskSource.Create(title, new[] { textAsset.text }, cancellationToken);
+            return new ValueTask(source, source.Version);
         }
 
         /// <summary>
@@ -151,7 +156,12 @@ namespace Lengthy
             {
                 throw new ArgumentNullException(nameof(value));
             }
-            return ShowAsync(new[] { value }, title, cancellationToken);
+            if (cancellationToken.IsCancellationRequested)
+            {
+                return new ValueTask(Task.FromCanceled(cancellationToken));
+            }
+            var source = LengthyValueTaskSource.Create(title, new[] { value }, cancellationToken);
+            return new ValueTask(source, source.Version);
         }
 
         /// <summary>
@@ -168,6 +178,10 @@ namespace Lengthy
             if (values == null)
             {
                 throw new ArgumentNullException(nameof(values));
+            }
+            if (cancellationToken.IsCancellationRequested)
+            {
+                return new ValueTask(Task.FromCanceled(cancellationToken));
             }
             var source = LengthyValueTaskSource.Create(title, values, cancellationToken);
             return new ValueTask(source, source.Version);
