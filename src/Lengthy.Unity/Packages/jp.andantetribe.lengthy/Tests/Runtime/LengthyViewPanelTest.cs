@@ -1,11 +1,9 @@
 #nullable enable
 
-using System.Collections;
 using System.Linq;
 using Lengthy.Internal;
 using NUnit.Framework;
 using UnityEngine;
-using UnityEngine.TestTools;
 using UnityEngine.UIElements;
 
 namespace Lengthy.Tests
@@ -13,31 +11,24 @@ namespace Lengthy.Tests
     /// <summary>
     /// Tests for a directly constructed <see cref="LengthyView"/> added to an existing UIDocument.
     /// </summary>
-    public class LengthyViewPanelTest
+    public class LengthyViewPanelTest : LengthyUITestFixture
     {
-        private TestPanel _panel = null!;
-
-        [SetUp]
-        public void SetUp()
-        {
-            _panel = new TestPanel();
-        }
-
         [TearDown]
         public void TearDown()
         {
-            _panel.Dispose();
+            // The fixture clears the children of the root after each test, but not its stylesheets.
+            rootVisualElement.styleSheets.Clear();
         }
 
         [Test]
         public void DefaultStyleSheet_IsAddedWhenParentHasNoStyleSheets()
         {
-            Assert.That(_panel.Root.styleSheets.count, Is.Zero);
+            Assert.That(rootVisualElement.styleSheets.count, Is.Zero);
 
-            _panel.Root.Add(new LengthyView("text"));
+            rootVisualElement.Add(new LengthyView("text"));
 
-            Assert.That(_panel.Root.styleSheets.count, Is.EqualTo(1));
-            Assert.That(_panel.Root.styleSheets[0], Is.SameAs(LengthyContent.GetDefaultStyleSheet()));
+            Assert.That(rootVisualElement.styleSheets.count, Is.EqualTo(1));
+            Assert.That(rootVisualElement.styleSheets[0], Is.SameAs(LengthyContent.GetDefaultStyleSheet()));
         }
 
         [Test]
@@ -46,12 +37,12 @@ namespace Lengthy.Tests
             var custom = ScriptableObject.CreateInstance<StyleSheet>();
             try
             {
-                _panel.Root.styleSheets.Add(custom);
+                rootVisualElement.styleSheets.Add(custom);
 
-                _panel.Root.Add(new LengthyView("text"));
+                rootVisualElement.Add(new LengthyView("text"));
 
-                Assert.That(_panel.Root.styleSheets.count, Is.EqualTo(1));
-                Assert.That(_panel.Root.styleSheets[0], Is.SameAs(custom));
+                Assert.That(rootVisualElement.styleSheets.count, Is.EqualTo(1));
+                Assert.That(rootVisualElement.styleSheets[0], Is.SameAs(custom));
             }
             finally
             {
@@ -65,13 +56,13 @@ namespace Lengthy.Tests
             var custom = ScriptableObject.CreateInstance<StyleSheet>();
             try
             {
-                _panel.Root.styleSheets.Add(custom);
+                rootVisualElement.styleSheets.Add(custom);
 
-                _panel.Root.Add(new LengthyView("text", alwaysIncludeDefaultStyleSheet: true));
+                rootVisualElement.Add(new LengthyView("text", alwaysIncludeDefaultStyleSheet: true));
 
-                Assert.That(_panel.Root.styleSheets.count, Is.EqualTo(2));
-                Assert.That(_panel.Root.styleSheets[0], Is.SameAs(LengthyContent.GetDefaultStyleSheet()), "The default stylesheet must come first so custom styles can override it.");
-                Assert.That(_panel.Root.styleSheets[1], Is.SameAs(custom));
+                Assert.That(rootVisualElement.styleSheets.count, Is.EqualTo(2));
+                Assert.That(rootVisualElement.styleSheets[0], Is.SameAs(LengthyContent.GetDefaultStyleSheet()), "The default stylesheet must come first so custom styles can override it.");
+                Assert.That(rootVisualElement.styleSheets[1], Is.SameAs(custom));
             }
             finally
             {
@@ -88,7 +79,7 @@ namespace Lengthy.Tests
 
             Assert.That(detachedParent.styleSheets.count, Is.Zero);
 
-            _panel.Root.Add(detachedParent);
+            rootVisualElement.Add(detachedParent);
 
             Assert.That(detachedParent.styleSheets.count, Is.EqualTo(1));
             Assert.That(detachedParent.styleSheets[0], Is.SameAs(LengthyContent.GetDefaultStyleSheet()));
@@ -99,32 +90,32 @@ namespace Lengthy.Tests
         {
             var view = new LengthyView("text", alwaysIncludeDefaultStyleSheet: true);
 
-            _panel.Root.Add(view);
+            rootVisualElement.Add(view);
             view.RemoveFromHierarchy();
-            _panel.Root.Add(view);
+            rootVisualElement.Add(view);
 
-            Assert.That(_panel.Root.styleSheets.count, Is.EqualTo(1));
+            Assert.That(rootVisualElement.styleSheets.count, Is.EqualTo(1));
         }
 
         [Test]
         public void CloseButton_RemovesViewFromParent()
         {
             var view = new LengthyView("text", "Document");
-            _panel.Root.Add(view);
+            rootVisualElement.Add(view);
 
-            LengthyTestUtility.Click(view.Q<Button>(className: "lengthy-close-button"));
+            ClickCloseButton(view);
 
             Assert.That(view.parent, Is.Null);
-            Assert.That(_panel.Root.Contains(view), Is.False);
+            Assert.That(rootVisualElement.Contains(view), Is.False);
         }
 
         [Test]
         public void CloseButton_WorksWithoutTitle()
         {
             var view = new LengthyView("text");
-            _panel.Root.Add(view);
+            rootVisualElement.Add(view);
 
-            LengthyTestUtility.Click(view.Q<Button>(className: "lengthy-close-button"));
+            ClickCloseButton(view);
 
             Assert.That(view.parent, Is.Null);
         }
@@ -133,14 +124,13 @@ namespace Lengthy.Tests
         public void CloseButton_WorksAgainAfterViewIsReAdded()
         {
             var view = new LengthyView("text");
-            var closeButton = view.Q<Button>(className: "lengthy-close-button");
 
-            _panel.Root.Add(view);
-            LengthyTestUtility.Click(closeButton);
+            rootVisualElement.Add(view);
+            ClickCloseButton(view);
             Assert.That(view.parent, Is.Null);
 
-            _panel.Root.Add(view);
-            LengthyTestUtility.Click(closeButton);
+            rootVisualElement.Add(view);
+            ClickCloseButton(view);
             Assert.That(view.parent, Is.Null);
         }
 
@@ -148,7 +138,7 @@ namespace Lengthy.Tests
         public void RemoveFromHierarchy_RemovesViewProgrammatically()
         {
             var view = new LengthyView("text");
-            _panel.Root.Add(view);
+            rootVisualElement.Add(view);
 
             view.RemoveFromHierarchy();
 
@@ -156,62 +146,56 @@ namespace Lengthy.Tests
             Assert.That(view.panel, Is.Null);
         }
 
-        [UnityTest]
-        public IEnumerator Paragraphs_AreRendered()
+        [Test]
+        public void Paragraphs_AreRendered()
         {
             var values = new[] { "First paragraph.", "Second paragraph.", "Third paragraph." };
             var view = new LengthyView(values, "Document");
-            _panel.Root.Add(view);
+            rootVisualElement.Add(view);
 
-            yield return LengthyTestUtility.WaitUntil(
-                () => LengthyTestUtility.GetParagraphTexts(view).Count == values.Length,
-                "All paragraphs should be realized by the list view.");
+            simulate.FrameUpdate();
 
             Assert.That(LengthyTestUtility.GetParagraphTexts(view), Is.EquivalentTo(values));
         }
 
-        [UnityTest]
-        public IEnumerator Paragraphs_AreRenderedAgainAfterReAttach()
+        [Test]
+        public void Paragraphs_AreRenderedAgainAfterReAttach()
         {
             var values = new[] { "Alpha", "Beta" };
             var view = new LengthyView(values);
             var listView = view.Q<ListView>();
-            _panel.Root.Add(view);
+            rootVisualElement.Add(view);
 
-            yield return LengthyTestUtility.WaitUntil(
-                () => LengthyTestUtility.GetParagraphTexts(view).Count == values.Length,
-                "Paragraphs should be rendered on the first attach.");
+            simulate.FrameUpdate();
+            Assert.That(LengthyTestUtility.GetParagraphTexts(view), Is.EquivalentTo(values));
 
             view.RemoveFromHierarchy();
             Assert.That(listView.bindItem, Is.Null, "The bind callback is returned to the pool on detach.");
 
-            _panel.Root.Add(view);
+            rootVisualElement.Add(view);
             Assert.That(listView.bindItem, Is.Not.Null, "The bind callback is rented again on re-attach.");
             listView.Rebuild();
 
-            yield return LengthyTestUtility.WaitUntil(
-                () => LengthyTestUtility.GetParagraphTexts(view).SequenceEqual(values),
-                "Paragraphs should be rendered again after re-attaching.");
+            simulate.FrameUpdate();
+            Assert.That(LengthyTestUtility.GetParagraphTexts(view), Is.EqualTo(values));
         }
 
-        [UnityTest]
-        public IEnumerator LongDocument_IsVirtualized()
+        [Test]
+        public void LongDocument_IsVirtualized()
         {
             var values = Enumerable.Range(0, 10000).Select(static i => $"Paragraph {i}").ToArray();
             var view = new LengthyView(values);
-            _panel.Root.Add(view);
+            rootVisualElement.Add(view);
 
-            yield return LengthyTestUtility.WaitUntil(
-                () => LengthyTestUtility.GetParagraphTexts(view).Count > 0,
-                "Some paragraphs should be rendered.");
+            simulate.FrameUpdate();
 
             var rendered = LengthyTestUtility.GetParagraphTexts(view);
             Assert.That(rendered.Count, Is.LessThan(values.Length), "Only visible paragraphs should be realized.");
             Assert.That(rendered, Does.Contain("Paragraph 0"));
         }
 
-        [UnityTest]
-        public IEnumerator MultipleViews_RenderIndependently()
+        [Test]
+        public void MultipleViews_RenderIndependently()
         {
             var first = new LengthyView(new[] { "first-a", "first-b" });
             var second = new LengthyView(new[] { "second-a" });
@@ -219,12 +203,10 @@ namespace Lengthy.Tests
             var secondHost = new VisualElement { style = { flexGrow = 1 } };
             firstHost.Add(first);
             secondHost.Add(second);
-            _panel.Root.Add(firstHost);
-            _panel.Root.Add(secondHost);
+            rootVisualElement.Add(firstHost);
+            rootVisualElement.Add(secondHost);
 
-            yield return LengthyTestUtility.WaitUntil(
-                () => LengthyTestUtility.GetParagraphTexts(first).Count == 2 && LengthyTestUtility.GetParagraphTexts(second).Count == 1,
-                "Both views should render their own paragraphs.");
+            simulate.FrameUpdate();
 
             Assert.That(LengthyTestUtility.GetParagraphTexts(first), Is.EquivalentTo(new[] { "first-a", "first-b" }));
             Assert.That(LengthyTestUtility.GetParagraphTexts(second), Is.EquivalentTo(new[] { "second-a" }));

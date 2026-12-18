@@ -7,6 +7,7 @@ using System.Linq;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.UIElements;
+using UnityEngine.UIElements.TestFramework;
 
 namespace Lengthy.Tests
 {
@@ -16,17 +17,6 @@ namespace Lengthy.Tests
     internal static class LengthyTestUtility
     {
         public const int DefaultFrameTimeout = 120;
-
-        /// <summary>
-        /// Sends a click event to the given element, the same way a pointer click would reach its callbacks.
-        /// </summary>
-        public static void Click(VisualElement element)
-        {
-            Assert.That(element.panel, Is.Not.Null, "The element must be attached to a panel to receive events.");
-            using var evt = ClickEvent.GetPooled();
-            evt.target = element;
-            element.SendEvent(evt);
-        }
 
         /// <summary>
         /// Yields frames until the condition is met, failing the test after the timeout.
@@ -71,37 +61,37 @@ namespace Lengthy.Tests
     }
 
     /// <summary>
-    /// A runtime UIDocument with a fixed-size container, used to host directly constructed views.
+    /// A play mode fixture whose panel uses an empty theme and a fixed size.
     /// </summary>
-    internal sealed class TestPanel : IDisposable
+    public abstract class LengthyUITestFixture : RuntimeUITestFixture
     {
-        private readonly GameObject _gameObject;
-        private readonly PanelSettings _panelSettings;
-        private readonly ThemeStyleSheet _themeStyleSheet;
+        private ThemeStyleSheet _emptyTheme = null!;
 
-        public VisualElement Root { get; }
-
-        public TestPanel()
+        public override void FixtureOneTimeSetUp()
         {
-            _themeStyleSheet = ScriptableObject.CreateInstance<ThemeStyleSheet>();
-            _panelSettings = ScriptableObject.CreateInstance<PanelSettings>();
-            _panelSettings.themeStyleSheet = _themeStyleSheet;
-            _gameObject = new GameObject("LengthyTestPanel");
-            var document = _gameObject.AddComponent<UIDocument>();
-            document.panelSettings = _panelSettings;
+            // The framework otherwise uses any theme loaded in the project, and throws when there is none.
+            _emptyTheme = ScriptableObject.CreateInstance<ThemeStyleSheet>();
+            themeStyleSheet = _emptyTheme;
 
             // A fixed size keeps the ListView layout independent of the screen size of the test runner.
-            Root = new VisualElement { name = "test-container" };
-            Root.style.width = 800;
-            Root.style.height = 600;
-            document.rootVisualElement.Add(Root);
+            // It must fit in the 640x480 screen of batch mode, because clicks outside the screen are not delivered.
+            panelSize = new Vector2(600, 450);
+            base.FixtureOneTimeSetUp();
         }
 
-        public void Dispose()
+        public override void FixtureOneTimeTearDown()
         {
-            UnityEngine.Object.Destroy(_gameObject);
-            UnityEngine.Object.Destroy(_panelSettings);
-            UnityEngine.Object.Destroy(_themeStyleSheet);
+            base.FixtureOneTimeTearDown();
+            UnityEngine.Object.DestroyImmediate(_emptyTheme);
+        }
+
+        /// <summary>
+        /// Lays out the view and clicks its close button at its actual position.
+        /// </summary>
+        protected void ClickCloseButton(LengthyView view)
+        {
+            simulate.FrameUpdate();
+            simulate.Click(view.Q<Button>(className: "lengthy-close-button"));
         }
     }
 }
