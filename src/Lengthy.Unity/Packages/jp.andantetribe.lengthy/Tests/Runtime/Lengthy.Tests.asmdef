@@ -3,6 +3,7 @@
     "rootNamespace": "",
     "references": [
         "Lengthy",
+        "Unity.UI.TestFramework.Runtime",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"
     ],
@@ -15,8 +16,15 @@
     ],
     "autoReferenced": false,
     "defineConstraints": [
-        "UNITY_INCLUDE_TESTS"
+        "UNITY_INCLUDE_TESTS",
+        "ENABLE_UI_TEST_FRAMEWORK"
     ],
-    "versionDefines": [],
+    "versionDefines": [
+        {
+            "name": "com.unity.ui.test-framework",
+            "expression": "",
+            "define": "ENABLE_UI_TEST_FRAMEWORK"
+        }
+    ],
     "noEngineReferences": false
 }

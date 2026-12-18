@@ -17,7 +17,7 @@ namespace Lengthy.Tests
     /// <summary>
     /// Tests for <see cref="LengthyView.ShowAsync(string[], string, CancellationToken)"/> and its overloads.
     /// </summary>
-    public class LengthyViewShowAsyncTest
+    public class LengthyViewShowAsyncTest : LengthyUITestFixture
     {
         private readonly List<CancellationTokenSource> _cancellationTokenSources = new();
 
@@ -188,17 +188,16 @@ namespace Lengthy.Tests
             }
         }
 
-        [UnityTest]
-        public IEnumerator ShowAsync_RendersParagraphs()
+        [Test]
+        public void ShowAsync_RendersParagraphs()
         {
             var values = new[] { "First paragraph.", "Second paragraph." };
             var cts = CreateCancellationTokenSource();
             _ = Capture(LengthyView.ShowAsync(values, "Document", cts.Token));
             var view = GetSingleShownView();
 
-            yield return LengthyTestUtility.WaitUntil(
-                () => LengthyTestUtility.GetParagraphTexts(view).Count == values.Length,
-                "All paragraphs should be rendered.");
+            SetUIContent(LengthyTestUtility.FindShownDocuments().Single());
+            simulate.FrameUpdate();
 
             Assert.That(LengthyTestUtility.GetParagraphTexts(view), Is.EquivalentTo(values));
         }
@@ -216,7 +215,7 @@ namespace Lengthy.Tests
 
             Assert.That(task.IsCompleted, Is.False, "The operation must stay pending until the view is closed.");
 
-            LengthyTestUtility.Click(document.rootVisualElement.Q<Button>(className: "lengthy-close-button"));
+            CloseShownView(document);
 
             yield return LengthyTestUtility.WaitUntil(() => task.IsCompleted, "The operation should complete after closing.");
             Assert.That(task.Result, Is.Null, "Closing must complete without an exception.");
@@ -231,7 +230,7 @@ namespace Lengthy.Tests
             var panelSettings = document.panelSettings;
             var themeStyleSheet = panelSettings.themeStyleSheet;
 
-            LengthyTestUtility.Click(document.rootVisualElement.Q<Button>(className: "lengthy-close-button"));
+            CloseShownView(document);
             yield return LengthyTestUtility.WaitUntil(() => task.IsCompleted, "The operation should complete after closing.");
             yield return null;
 
@@ -244,12 +243,13 @@ namespace Lengthy.Tests
         public IEnumerator CloseButton_ClickedTwice_CompletesOnce()
         {
             var task = Capture(LengthyView.ShowAsync("text", "Document"));
-            var closeButton = LengthyTestUtility.FindShownDocuments().Single().rootVisualElement.Q<Button>(className: "lengthy-close-button");
+            var document = LengthyTestUtility.FindShownDocuments().Single();
+            var closeButton = document.rootVisualElement.Q<Button>(className: "lengthy-close-button");
 
-            LengthyTestUtility.Click(closeButton);
+            CloseShownView(document);
             if (closeButton.panel != null)
             {
-                LengthyTestUtility.Click(closeButton);
+                simulate.Click(closeButton);
             }
 
             yield return LengthyTestUtility.WaitUntil(() => task.IsCompleted, "The operation should complete after closing.");
@@ -299,7 +299,7 @@ namespace Lengthy.Tests
             var cts = CreateCancellationTokenSource();
             var task = Capture(LengthyView.ShowAsync("text", "Document", cts.Token));
 
-            LengthyTestUtility.Click(LengthyTestUtility.FindShownDocuments().Single().rootVisualElement.Q<Button>(className: "lengthy-close-button"));
+            CloseShownView(LengthyTestUtility.FindShownDocuments().Single());
             yield return LengthyTestUtility.WaitUntil(() => task.IsCompleted, "The operation should complete after closing.");
 
             Assert.DoesNotThrow(() => cts.Cancel());
@@ -312,7 +312,7 @@ namespace Lengthy.Tests
         {
             var firstCts = CreateCancellationTokenSource();
             var first = Capture(LengthyView.ShowAsync("first", "First", firstCts.Token));
-            LengthyTestUtility.Click(GetSingleShownView().Q<Button>(className: "lengthy-close-button"));
+            CloseShownView(LengthyTestUtility.FindShownDocuments().Single());
             yield return LengthyTestUtility.WaitUntil(() => first.IsCompleted, "The first operation should complete.");
             yield return null;
 
@@ -324,7 +324,7 @@ namespace Lengthy.Tests
             Assert.That(second.IsCompleted, Is.False);
             Assert.That(LengthyTestUtility.FindShownDocuments().Length, Is.EqualTo(1));
 
-            LengthyTestUtility.Click(GetSingleShownView().Q<Button>(className: "lengthy-close-button"));
+            CloseShownView(LengthyTestUtility.FindShownDocuments().Single());
             yield return LengthyTestUtility.WaitUntil(() => second.IsCompleted, "The second operation should complete.");
             Assert.That(second.Result, Is.Null);
         }
@@ -357,7 +357,7 @@ namespace Lengthy.Tests
                 var view = GetSingleShownView();
                 Assert.That(view.Q<Label>(className: "lengthy-title").text, Is.EqualTo($"Document {i}"));
 
-                LengthyTestUtility.Click(view.Q<Button>(className: "lengthy-close-button"));
+                CloseShownView(LengthyTestUtility.FindShownDocuments().Single());
                 yield return LengthyTestUtility.WaitUntil(() => task.IsCompleted, $"Operation {i} should complete.");
                 Assert.That(task.Result, Is.Null);
                 yield return null;
@@ -385,7 +385,7 @@ namespace Lengthy.Tests
             Assert.That(first.IsCompleted, Is.False, "Canceling one operation must not close the other.");
             Assert.That(LengthyTestUtility.FindShownDocuments().Length, Is.EqualTo(1));
 
-            LengthyTestUtility.Click(firstDocument.rootVisualElement.Q<Button>(className: "lengthy-close-button"));
+            CloseShownView(firstDocument);
             yield return LengthyTestUtility.WaitUntil(() => first.IsCompleted, "The first operation should complete.");
             Assert.That(first.Result, Is.Null);
         }
@@ -394,6 +394,15 @@ namespace Lengthy.Tests
 
         private static LengthyView GetSingleShownView()
             => LengthyTestUtility.FindShownDocuments().Single().rootVisualElement.Q<LengthyView>();
+
+        /// <summary>
+        /// Closes a document created by ShowAsync by clicking its close button.
+        /// </summary>
+        private void CloseShownView(UIDocument document)
+        {
+            SetUIContent(document);
+            ClickCloseButton(document.rootVisualElement.Q<LengthyView>());
+        }
 
         /// <summary>
         /// Awaits the operation exactly once and captures its exception, or null when it completed successfully.
