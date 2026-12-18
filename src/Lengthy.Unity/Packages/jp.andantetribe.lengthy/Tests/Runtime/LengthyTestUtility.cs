@@ -44,7 +44,7 @@ namespace Lengthy.Tests
         /// Returns every UIDocument created by <see cref="LengthyView.ShowAsync(string[], string, System.Threading.CancellationToken)"/>.
         /// </summary>
         public static UIDocument[] FindShownDocuments()
-            => UnityEngine.Object.FindObjectsByType<UIDocument>(FindObjectsInactive.Include, FindObjectsSortMode.None)
+            => UnityEngine.Object.FindObjectsByType<UIDocument>(FindObjectsInactive.Include)
                 .Where(static document => document.name == nameof(LengthyView))
                 .ToArray();
 
